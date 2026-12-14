@@ -2,15 +2,47 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Maximize2, Minus, Navigation, Plus, X } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { BOROUGH_SHAPES } from "@/data/nyc-map.js";
+import { COUNTY_LINES, REGION_SHAPES } from "@/data/ny-regions.js";
 import { useI18n } from "@/i18n/index.jsx";
-import { BOROUGHS, BOROUGH_VAR, foodEmoji, project } from "@/lib/geo.js";
+import { AREA_VAR, BOROUGHS, BOROUGH_VAR, REGIONS, bboxOfShapes, foodEmoji, isBorough, project } from "@/lib/geo.js";
 import { directionsUrl, UnverifiedBadge } from "./Results.jsx";
 import { focusRing } from "./ui.jsx";
 
-const MIN_SCALE = 0.35;
+const MIN_SCALE = 0.04;
+// Below this scale (the whole state on screen) pins gather into one bubble per area.
+const CLUSTER_BELOW = 0.12;
+const CITY_BOX = bboxOfShapes();
+const CITY_CENTRE = [(CITY_BOX[0] + CITY_BOX[2]) / 2, (CITY_BOX[1] + CITY_BOX[3]) / 2];
 const MAX_SCALE = 10;
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+// Zoomed-in detail (roads, parks, neighborhood names) is a separate file, loaded the first
+// time someone zooms in, so the first page load stays small.
+const DETAIL_FROM = 1.2;
+// There is one file per area (NYC and each region), and only the ones in view are loaded.
+const DETAIL_FILES = import.meta.glob("/src/data/detail/*.js");
+const slug = (name) => name.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+const DETAIL_AREAS = [
+  ["nyc", CITY_BOX],
+  ...REGIONS.map((name) => [slug(name), REGION_SHAPES[name].bbox]),
+].filter(([key]) => DETAIL_FILES[`/src/data/detail/${key}.js`]);
+const detailLoads = {};
+const loadDetail = (key) => (detailLoads[key] ??= DETAIL_FILES[`/src/data/detail/${key}.js`]());
+const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+const fade = (scale, from, span = 0.6) => clamp((scale - from) / span, 0, 1);
+
+// Greedy label placement: keep a label only if its box does not touch one already kept.
+function placeLabels(candidates, limit) {
+  const kept = [];
+  for (const c of candidates) {
+    if (kept.length >= limit) break;
+    const box = [c.x - c.w / 2 - 4, c.y - 11, c.x + c.w / 2 + 4, c.y + 11];
+    if (kept.some((k) => box[0] < k.box[2] && box[2] > k.box[0] && box[1] < k.box[3] && box[3] > k.box[1])) continue;
+    kept.push({ ...c, box });
+  }
+  return kept;
+}
 
 // Where to look so that a box of map units fills the screen.
 function fitView(bbox, size, maxScale = MAX_SCALE) {
@@ -53,7 +85,7 @@ const Pin = memo(function Pin({ r, x, y, visual, selected, tabbable, onSelect })
   );
 });
 
-// An illustrated map of the five boroughs. `focus` says which area to show ({ bbox, key, maxScale }).
+// An illustrated map of New York State: the five boroughs in detail, the other regions around them. `focus` says which area to show ({ bbox, key, maxScale }).
 export function MapView({ items, selectedId, onSelect, user, focus, borough, onBorough }) {
   const { t, formatNumber } = useI18n();
   const wrapRef = useRef(null);
@@ -62,6 +94,9 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
   const drag = useRef(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setViewState] = useState(null);
+  const [details, setDetails] = useState({});
+  const pointers = useRef(new Map());
+  const pinch = useRef(null);
 
   const setView = useCallback((next) => {
     viewRef.current = next;
@@ -105,6 +140,52 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
+  const zoomedIn = (view?.scale ?? 0) >= DETAIL_FROM;
+  // The part of the map on screen, in map units.
+  const viewBox = view && size.w ? [view.cx - size.w / 2 / view.scale, view.cy - size.h / 2 / view.scale, view.cx + size.w / 2 / view.scale, view.cy + size.h / 2 / view.scale] : null;
+  const wanted = zoomedIn && viewBox ? DETAIL_AREAS.filter(([, box]) => overlaps(box, viewBox)).map(([key]) => key) : [];
+  const wantedKey = wanted.join();
+  useEffect(() => {
+    let live = true;
+    for (const key of wantedKey ? wantedKey.split(",") : []) {
+      loadDetail(key)
+        .then((mod) => live && setDetails((d) => (d[key] ? d : { ...d, [key]: mod })))
+        .catch(() => {});
+    }
+    return () => {
+      live = false;
+    };
+  }, [wantedKey]);
+  const shown = wanted.map((key) => details[key]).filter(Boolean);
+
+  // Zoom around a point on screen (wheel, trackpad pinch, two-finger pinch).
+  const zoomAt = useCallback(
+    (factor, sx, sy) => {
+      const v = viewRef.current;
+      const el = wrapRef.current;
+      if (!v || !el) return;
+      const scale = clamp(v.scale * factor, MIN_SCALE, MAX_SCALE);
+      const ox = sx - el.clientWidth / 2;
+      const oy = sy - el.clientHeight / 2;
+      setView({ cx: v.cx + ox / v.scale - ox / scale, cy: v.cy + oy / v.scale - oy / scale, scale });
+    },
+    [setView],
+  );
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return undefined;
+    const onWheel = (event) => {
+      event.preventDefault();
+      cancelAnimationFrame(raf.current);
+      const rect = el.getBoundingClientRect();
+      const step = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      zoomAt(Math.exp(-step * (event.ctrlKey ? 0.01 : 0.002)), event.clientX - rect.left, event.clientY - rect.top);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [zoomAt]);
+
   useEffect(() => {
     if (!size.w || !size.h) return;
     animateTo(fitView(focus.bbox, size, focus.maxScale));
@@ -120,12 +201,32 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
     if (v) setView({ ...v, cx: v.cx - dx / v.scale, cy: v.cy - dy / v.scale });
   };
 
+  const pinchState = () => {
+    const [a, b] = [...pointers.current.values()];
+    const rect = wrapRef.current.getBoundingClientRect();
+    return { dist: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2 - rect.left, y: (a.y + b.y) / 2 - rect.top };
+  };
   const onPointerDown = (event) => {
     if (event.button !== 0 || event.target.closest("button, a")) return;
     cancelAnimationFrame(raf.current);
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.current.size === 2) {
+      drag.current = null;
+      pinch.current = pinchState();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
     drag.current = { x: event.clientX, y: event.clientY, moved: 0, captured: false };
   };
   const onPointerMove = (event) => {
+    if (pointers.current.has(event.pointerId)) pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch.current && pointers.current.size === 2) {
+      const next = pinchState();
+      zoomAt(next.dist / Math.max(pinch.current.dist, 1), next.x, next.y);
+      panBy(next.x - pinch.current.x, next.y - pinch.current.y);
+      pinch.current = next;
+      return;
+    }
     const d = drag.current;
     if (!d) return;
     const dx = event.clientX - d.x;
@@ -140,7 +241,9 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
     }
     panBy(dx, dy);
   };
-  const endDrag = () => {
+  const endDrag = (event) => {
+    pointers.current.delete(event.pointerId);
+    if (pointers.current.size < 2) pinch.current = null;
     drag.current = null;
   };
   const onKeyDown = (event) => {
@@ -171,12 +274,59 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
         .filter(({ s }) => s[0] > -30 && s[0] < size.w + 30 && s[1] > -30 && s[1] < size.h + 30)
     : [];
 
-  const labelAt = (name) => toScreen(...BOROUGH_SHAPES[name].label);
-  const waterLabels = [
-    ["map.water.atlantic", project(-73.9, 40.52)],
-    ["map.water.sound", project(-73.78, 40.865)],
-    ["map.water.harbor", project(-74.05, 40.64)],
-  ];
+  const labelAt = (name) => toScreen(...(BOROUGH_SHAPES[name] ?? REGION_SHAPES[name]).label);
+  const isDim = (name) => borough !== "All" && borough !== name && !(borough === "NYC" && isBorough(name));
+  const pickArea = (name) => onBorough(borough === name ? "All" : name);
+  const showBoroughs = ready && view.scale >= 0.3;
+
+  // Whole-state view: one bubble per area (NYC counts as one) instead of hundreds of tiny pins.
+  const clusters =
+    ready && view.scale < CLUSTER_BELOW && !selected
+      ? Object.values(
+          placed.reduce((acc, { r }) => {
+            const key = isBorough(r.borough) ? "NYC" : r.borough;
+            (acc[key] ??= { key, n: 0 }).n += 1;
+            return acc;
+          }, {}),
+        ).map((c) => {
+          const at = c.key === "NYC" ? CITY_CENTRE : REGION_SHAPES[c.key].label;
+          const [x, y] = toScreen(...at);
+          return { ...c, x, y };
+        })
+      : null;
+
+  const onScreen = ([x, y]) => x > 0 && x < size.w && y > 0 && y < size.h;
+  const detailLabels =
+    ready && shown.length && view.scale >= 2.2
+      ? placeLabels(
+          [
+            // Big parks first, then neighborhoods (larger areas before smaller ones).
+            ...shown.flatMap((d) => (view.scale >= 2.8 ? d.PARKS.filter((p) => p.name && p.area >= 120 / view.scale) : [])).map((p) => ({ key: `p-${p.name}-${p.label}`, text: p.name, park: true, at: p.label })),
+            ...shown.flatMap((d) => d.HOODS.filter((h) => h.big)).map((h) => ({ key: `h-${h.name}-${h.at}`, text: h.name, big: true, at: h.at })),
+            ...shown.flatMap((d) => (view.scale >= 4 ? d.STREETS : [])).map((st) => ({ key: `s-${st.name}-${st.at}`, text: st.name, street: true, angle: st.angle, at: st.at })),
+            ...shown.flatMap((d) => d.HOODS.filter((h) => !h.big && view.scale >= 3.4)).map((h) => ({ key: `h-${h.name}-${h.at}`, text: h.name, at: h.at })),
+          ]
+            .map((c) => {
+              const [x, y] = toScreen(...c.at);
+              return { ...c, x, y, w: c.text.length * 6.6 + 10 };
+            })
+            .filter((c) => onScreen([c.x, c.y])),
+          50,
+        )
+      : [];
+  const waterLabels = !ready
+    ? []
+    : view.scale >= 0.3
+      ? [
+          ["map.water.atlantic", project(-73.9, 40.52)],
+          ["map.water.sound", project(-73.78, 40.865)],
+          ["map.water.harbor", project(-74.05, 40.64)],
+        ]
+      : [
+          ["map.water.atlantic", project(-72.9, 40.35)],
+          ["map.water.ontario", project(-77.6, 43.6)],
+          ["map.water.erie", project(-79.4, 42.6)],
+        ];
 
   let popup = null;
   if (ready && selected) {
@@ -200,7 +350,7 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
           </button>
           <p className="font-display text-base font-extrabold leading-tight text-ink">{selected.r.name}</p>
           <p className="mt-0.5 text-sm leading-snug text-ink">
-            {selected.r.address}, {selected.r.borough}
+            {selected.r.address}, {selected.r.city ?? selected.r.borough}
           </p>
           {selected.r.verification === "unverified" && (
             <p className="mt-1.5">
@@ -252,22 +402,73 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
               </pattern>
             </defs>
             <g transform={groupTransform}>
+              {REGIONS.map((name) => (
+                <path
+                  key={name}
+                  d={REGION_SHAPES[name].d}
+                  fill={AREA_VAR[name]}
+                  fillOpacity={isDim(name) ? 0.45 : 1}
+                  stroke="var(--ink)"
+                  strokeWidth="2.5"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                  className="cursor-pointer"
+                  onClick={() => pickArea(name)}
+                />
+              ))}
+              <path d={COUNTY_LINES} fill="none" stroke="var(--ink)" strokeOpacity="0.3" strokeWidth="1" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" pointerEvents="none" />
               {BOROUGHS.map((name) => {
-                const dim = borough !== "All" && borough !== name;
+                const dim = isDim(name);
                 const shape = BOROUGH_SHAPES[name];
                 return (
                   <g
                     key={name}
                     className="cursor-pointer"
-                    onClick={() => onBorough(borough === name ? "All" : name)}
+                    onClick={() => pickArea(name)}
                   >
                     <path d={shape.d} fill={BOROUGH_VAR[name]} fillOpacity={dim ? 0.4 : 1} stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                    <path d={shape.d} fill="url(#blocks)" opacity={clamp(0.5 / view.scale + 0.08, 0.08, 0.35)} pointerEvents="none" />
+                    <path d={shape.d} fill="url(#blocks)" opacity={view.scale < 0.3 ? 0 : clamp(0.5 / view.scale + 0.08, 0.08, 0.35)} pointerEvents="none" />
                   </g>
                 );
               })}
+              {shown.map((detail, i) => (
+                <g key={i} pointerEvents="none" aria-hidden="true">
+                  <g opacity={fade(view.scale, DETAIL_FROM)}>
+                    {detail.PARKS.map((p) => (
+                      <path key={p.label.join()} d={p.d} fill="var(--park)" stroke="var(--ink)" strokeWidth="1" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                    ))}
+                  </g>
+                  {[
+                    ["secondary", 3.6, 2],
+                    ["primary", 2.2, 3],
+                    ["trunk", 1.6, 4],
+                    ["motorway", DETAIL_FROM, 5],
+                  ].map(([cls, from, width]) => (
+                    <g key={cls} opacity={fade(view.scale, from)} fill="none" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={detail.ROADS[cls]} stroke="var(--ink)" strokeWidth={width + 2} vectorEffect="non-scaling-stroke" />
+                      <path d={detail.ROADS[cls]} stroke={cls === "motorway" ? "var(--accent)" : "var(--road)"} strokeWidth={width} vectorEffect="non-scaling-stroke" />
+                    </g>
+                  ))}
+                </g>
+              ))}
             </g>
           </svg>
+
+          {detailLabels.map((c) => (
+            <span
+              key={c.key}
+              aria-hidden="true"
+              className={twMerge(
+                "pointer-events-none absolute left-0 top-0 whitespace-nowrap font-display text-[0.7rem] leading-none text-ink [text-shadow:0_0_3px_var(--paper),0_0_3px_var(--paper),0_0_2px_var(--paper)]",
+                c.big ? "font-extrabold uppercase tracking-wide" : "font-bold",
+                c.park && "italic",
+                c.street && "text-[0.65rem] font-semibold",
+              )}
+              style={{ transform: `translate(${c.x}px, ${c.y}px) translate(-50%, -50%)${c.street ? ` rotate(${c.angle}deg)` : ""}` }}
+            >
+              {c.text}
+            </span>
+          ))}
 
           {waterLabels.map(([key, point]) => {
             const [x, y] = toScreen(...point);
@@ -283,9 +484,10 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
             );
           })}
 
-          {BOROUGHS.map((name) => {
+          {(showBoroughs ? BOROUGHS : []).concat(ready && view.scale < 1 && !clusters ? REGIONS : []).map((name) => {
             const [x, y] = labelAt(name);
-            const dim = borough !== "All" && borough !== name;
+            if (x < -60 || y < -20 || x > size.w + 60 || y > size.h + 20) return null;
+            const dim = isDim(name);
             return (
               <span
                 key={name}
@@ -298,9 +500,26 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
             );
           })}
 
-          {visiblePins.map(({ r, s }) => (
-            <Pin key={r.id} r={r} x={s[0]} y={s[1]} visual={visual} selected={r.id === selectedId} tabbable={tabbable} onSelect={onSelect} />
-          ))}
+          {clusters
+            ? clusters.map((c) => (
+                <button
+                  key={c.key}
+                  type="button"
+                  onClick={() => onBorough(c.key)}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  className={twMerge(
+                    "absolute left-0 top-0 z-10 flex items-center gap-1.5 rounded-full border-2 border-ink bg-paper py-1 pl-1 pr-2.5 font-display text-xs font-extrabold text-ink shadow-[2px_2px_0_0_var(--ink)] transition-transform hover:scale-110 sm:text-sm",
+                    focusRing,
+                  )}
+                  style={{ transform: `translate(${c.x}px, ${c.y}px) translate(-50%, -50%)` }}
+                >
+                  <span className="grid min-w-7 place-items-center rounded-full border-2 border-ink bg-pop px-1 text-on-pop">{formatNumber(c.n)}</span>
+                  {c.key === "NYC" ? t("map.nyc") : c.key}
+                </button>
+              ))
+            : visiblePins.map(({ r, s }) => (
+                <Pin key={r.id} r={r} x={s[0]} y={s[1]} visual={visual} selected={r.id === selectedId} tabbable={tabbable} onSelect={onSelect} />
+              ))}
 
           {user &&
             (() => {
@@ -352,6 +571,9 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
       >
         {t("map.sticker", { count: formatNumber(items.length) })}
       </p>
+      {shown.length > 0 && (
+        <p className="pointer-events-none absolute bottom-1 right-2 z-30 rounded bg-paper/85 px-1.5 text-[0.65rem] text-ink">{t("map.attribution")}</p>
+      )}
     </div>
   );
 }

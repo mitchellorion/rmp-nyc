@@ -1,7 +1,7 @@
 import { ChevronDown, CircleAlert, LocateFixed, MapPinned, RotateCcw, Search, X } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/index.jsx";
-import { BOROUGHS, BOROUGH_VAR } from "@/lib/geo.js";
+import { AREA_VAR, BOROUGHS, NYC_COLORS, REGIONS, STATE_COLORS } from "@/lib/geo.js";
 import { Button, Eyebrow, focusRing } from "./ui.jsx";
 
 const fieldClass = twMerge(
@@ -59,7 +59,7 @@ export function Finder({
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 border-ink"
-              style={{ background: borough === "All" ? "conic-gradient(var(--manhattan), var(--brooklyn), var(--queens), var(--bronx), var(--staten), var(--manhattan))" : BOROUGH_VAR[borough] }}
+              style={{ background: borough === "All" ? STATE_COLORS : borough === "NYC" ? NYC_COLORS : AREA_VAR[borough] }}
             />
             <select
               id="borough"
@@ -68,11 +68,21 @@ export function Finder({
               className={twMerge(fieldClass, "cursor-pointer appearance-none pl-11 pr-11 font-display font-bold")}
             >
               <option value="All">{t("finder.boroughAll")} ({formatNumber(total)})</option>
-              {BOROUGHS.map((name) => (
-                <option key={name} value={name}>
-                  {name} ({formatNumber(counts[name] ?? 0)})
-                </option>
-              ))}
+              <optgroup label={t("finder.groupCity")}>
+                <option value="NYC">{t("finder.allBoroughs")} ({formatNumber(counts.NYC ?? 0)})</option>
+                {BOROUGHS.map((name) => (
+                  <option key={name} value={name}>
+                    {name} ({formatNumber(counts[name] ?? 0)})
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label={t("finder.groupState")}>
+                {REGIONS.filter((name) => counts[name]).map((name) => (
+                  <option key={name} value={name}>
+                    {name} ({formatNumber(counts[name])})
+                  </option>
+                ))}
+              </optgroup>
             </select>
             <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 size-5 -translate-y-1/2 text-ink" aria-hidden="true" />
           </div>

@@ -1,10 +1,10 @@
 # Snap Map NYC
 
-A playful illustrated map of New York City restaurants that accept EBT through
+A playful illustrated map of New York State restaurants that accept EBT through
 the Restaurant Meals Program. Live at [snapmapnyc.com](https://snapmapnyc.com)
 (GitHub Pages).
 
-- 333 restaurants, pre-geocoded, one colour per borough
+- 500 restaurants across New York State (333 in NYC), pre-geocoded, one colour per borough or region
 - Hand-drawn SVG city map — no map library, no API keys
 - Filter by borough, sort by distance from an address or ZIP (OpenStreetMap
   Nominatim, one request when the visitor asks for it)

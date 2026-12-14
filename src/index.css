@@ -12,11 +12,22 @@
   --pop: #ff5a3c;
   --on-pop: #1b1530;
   --water: #b9e3ff;
+  --park: #5fbf6a;
+  --road: #ffffff;
   --manhattan: #ffc93c;
   --brooklyn: #ff9ec4;
   --queens: #7fe3b8;
   --bronx: #ffa465;
   --staten: #9ccfff;
+  --long-island: #ffd6a5;
+  --hudson: #b8f2a0;
+  --capital: #8fe9f0;
+  --mohawk: #a7c4ff;
+  --north: #c9b8ff;
+  --central: #ffc4f0;
+  --southern: #fff3a0;
+  --finger: #ffb0a8;
+  --western: #c8f5dc;
 }
 
 @layer base {
