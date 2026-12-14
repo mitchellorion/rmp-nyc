@@ -3,8 +3,8 @@
 Factual state of this project, for the assistant's reference: structure, installed packages, active
 patterns. The current state only, never a history. Keep it under 24 KB.
 
-**Snap Map NYC** (snapmapnyc.com): a playful illustrated map of 333 New York City restaurants that
-take EBT through the Restaurant Meals Program. The left panel has
+**Snap Map NYC** (snapmapnyc.com): a playful illustrated map of 500 New York State restaurants (333 in
+New York City) that take EBT through the Restaurant Meals Program. The left panel has
 a borough drop-down, an address / ZIP box with a "Use my location" button, and a name search. The
 right side is the map. Below the filters is the list of spots, nearest first when an address is set,
 otherwise A to Z. Keep the bold style: thick ink outlines, hard offset shadows, taxi-yellow accent,
@@ -53,6 +53,8 @@ src/
   data/
     restaurants.json         # id, name, address, borough, zip, lat, lon, optional phone, website, source, verification
     nyc-map.js               # BOROUGH_SHAPES: simplified outline path "d", label point, bbox per borough
+    ny-regions.js            # generated: outlines of the 9 regions outside NYC, county lines, state bbox
+    detail/<area>.js         # generated: roads, parks, street and place labels per area, loaded on zoom
   lib/
     geo.js                   # project(lon, lat) to map units, BOROUGHS, miles(), foodEmoji(name), bbox helpers
     geocode.js               # findPlace(text): ZIP from the list, else Nominatim
@@ -73,7 +75,32 @@ real `<button>`s. `App.jsx` passes `focus = { key, bbox, maxScale }`; when `focu
 animates there (instantly under reduced motion). Focus order: selected spot, then address plus its 4
 nearest spots, then the chosen borough, then the whole city. Drag pans (pointer capture starts after
 5 px so clicks still work), the +, -, fit buttons zoom, arrow keys and +/- work when the map has
-focus, clicking a borough picks it (click again for all). Pin size and emoji grow with zoom. Pins
+focus, clicking a borough picks it (click again for all). Pin size and emoji grow with zoom. The mouse wheel, trackpad pinch and two-finger pinch zoom around
+the pointer.
+
+Zoomed-in detail lives in `src/data/detail/<area>.js` (generated; one file for NYC and one per
+region, 100-250 KB gzipped each). `MapView` finds them with `import.meta.glob` and loads only the
+files whose area is on screen once the scale passes `DETAIL_FROM`, so the first page load does not
+pay for them. Each holds `ROADS` (one path per class: motorway, trunk, primary, secondary), `PARKS`,
+`STREETS` (name label points with angles) and `HOODS` (NYC neighborhoods, or towns and city
+neighborhoods elsewhere; `big` for macrohoods and towns of 15,000+). Layers fade in by scale;
+labels are HTML spans placed greedily so they never overlap. Colours are `--park` and `--road`. The
+data is from Overture Maps (OpenStreetMap, ODbL), so the map shows an OpenStreetMap credit while
+detail is visible. Rebuild with `scripts/build-state-map.py` then `scripts/build-map-detail.py`
+(see their docstrings); do not edit generated files by hand.
+
+## Statewide
+
+The map covers all of New York State. The five boroughs keep their hand-drawn outlines
+(`nyc-map.js`); the rest of the state is drawn as New York's nine other economic regions
+(`src/data/ny-regions.js`: `REGION_SHAPES`, dashed `COUNTY_LINES`, `STATE_BBOX`, lakes cut out),
+each with its own colour variable. `geo.js` exports `REGIONS`, `AREAS` (boroughs + regions),
+`AREA_VAR`, `AREA_SHAPES` and `inArea(r, area)`. A restaurant's `borough` field holds its area: a
+borough name in NYC, a region name elsewhere (rows outside NYC also have `city` and `county`). The
+area picker and `?borough=` also accept `NYC` (all five boroughs) and `All` (the whole state, the
+default view). Below `CLUSTER_BELOW` scale the map shows one count bubble per area instead of pins.
+Rows outside NYC come from `scripts/merge-statewide.py` (USDA retailer locator RMP rows, matched to
+the NY OTDA county pages; OTDA matches are `source: "NY OTDA"`, the rest USDA unverified). Pins
 are tab stops only when 25 or fewer are showing; the list is the keyboard route otherwise.
 
 ## Data

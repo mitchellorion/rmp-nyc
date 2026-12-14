@@ -1,7 +1,7 @@
 import { Globe, MapPin, Navigation, Phone } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/index.jsx";
-import { BOROUGH_VAR, foodEmoji } from "@/lib/geo.js";
+import { AREA_VAR, foodEmoji } from "@/lib/geo.js";
 import { trackEvent } from "@/lib/analytics.js";
 import { Button, focusRing } from "./ui.jsx";
 
@@ -20,7 +20,7 @@ export function UnverifiedBadge() {
 }
 
 export function directionsUrl(r) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.name}, ${r.address}, ${r.borough}, NY ${r.zip}`)}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${r.name}, ${r.address}, ${r.city ?? r.borough}, NY ${r.zip}`)}`;
 }
 
 function Card({ r, index, selected, distance, isNearest, onShow }) {
@@ -39,17 +39,17 @@ function Card({ r, index, selected, distance, isNearest, onShow }) {
         <span
           aria-hidden="true"
           className="grid size-12 shrink-0 place-items-center rounded-xl border-2 border-ink text-2xl"
-          style={{ background: BOROUGH_VAR[r.borough] }}
+          style={{ background: AREA_VAR[r.borough] }}
         >
           {emoji}
         </span>
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-lg font-extrabold leading-tight text-ink">{r.name}</h3>
           <p className="mt-0.5 text-base leading-snug text-ink">
-            {r.address}, {r.borough} {r.zip}
+            {r.address}, {r.city ?? r.borough} {r.zip}
           </p>
           <p className="mt-2 flex flex-wrap gap-1.5">
-            <span className="rounded-full border-2 border-ink px-2.5 py-0.5 font-display text-xs font-bold text-ink" style={{ background: BOROUGH_VAR[r.borough] }}>
+            <span className="rounded-full border-2 border-ink px-2.5 py-0.5 font-display text-xs font-bold text-ink" style={{ background: AREA_VAR[r.borough] }}>
               {r.borough}
             </span>
             {distance != null && (

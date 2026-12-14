@@ -1,4 +1,5 @@
 import { BOROUGH_SHAPES } from "@/data/nyc-map.js";
+import { REGION_SHAPES, STATE_BBOX } from "@/data/ny-regions.js";
 
 // The map is drawn in flat "map units". project() turns a longitude and latitude into them.
 const LAT0 = 40.92;
@@ -18,12 +19,48 @@ export const BOROUGH_VAR = {
   "Staten Island": "var(--staten)",
 };
 
+// The rest of the state, in New York's ten economic regions (NYC is the tenth). West to east-ish.
+export const REGIONS = [
+  "Long Island",
+  "Hudson Valley",
+  "Capital Region",
+  "Mohawk Valley",
+  "North Country",
+  "Central NY",
+  "Southern Tier",
+  "Finger Lakes",
+  "Western NY",
+];
+export const REGION_VAR = {
+  "Long Island": "var(--long-island)",
+  "Hudson Valley": "var(--hudson)",
+  "Capital Region": "var(--capital)",
+  "Mohawk Valley": "var(--mohawk)",
+  "North Country": "var(--north)",
+  "Central NY": "var(--central)",
+  "Southern Tier": "var(--southern)",
+  "Finger Lakes": "var(--finger)",
+  "Western NY": "var(--western)",
+};
+// An area is a borough or a region; "NYC" picks all five boroughs, "All" the whole state.
+export const AREAS = [...BOROUGHS, ...REGIONS];
+export const AREA_VAR = { ...BOROUGH_VAR, ...REGION_VAR };
+export const AREA_SHAPES = { ...BOROUGH_SHAPES, ...REGION_SHAPES };
+export const isBorough = (area) => BOROUGHS.includes(area);
+export const inArea = (r, area) => area === "All" || r.borough === area || (area === "NYC" && isBorough(r.borough));
+export const NYC_COLORS = "conic-gradient(var(--manhattan), var(--brooklyn), var(--queens), var(--bronx), var(--staten), var(--manhattan))";
+export const STATE_COLORS = `conic-gradient(${[...BOROUGHS.slice(0, 2), ...REGIONS.slice(0, 7)].map((n) => AREA_VAR[n]).join(", ")}, var(--manhattan))`;
+export const STATE_VIEW = STATE_BBOX;
+
 export const NYC_BOUNDS = { west: -74.27, east: -73.68, south: 40.48, north: 40.93 };
 export const isInNYC = (lat, lon) =>
   lat >= NYC_BOUNDS.south && lat <= NYC_BOUNDS.north && lon >= NYC_BOUNDS.west && lon <= NYC_BOUNDS.east;
+export const NY_BOUNDS = { west: -79.8, east: -71.8, south: 40.47, north: 45.03 };
+export const isInNY = (lat, lon) =>
+  lat >= NY_BOUNDS.south && lat <= NY_BOUNDS.north && lon >= NY_BOUNDS.west && lon <= NY_BOUNDS.east;
 
 export const bboxOfShapes = (names = BOROUGHS) => {
-  const boxes = names.map((n) => BOROUGH_SHAPES[n].bbox);
+  const boxes = names.map((n) => AREA_SHAPES[n].bbox);
   return [
     Math.min(...boxes.map((b) => b[0])),
     Math.min(...boxes.map((b) => b[1])),

@@ -7,15 +7,15 @@ import { Footer } from "@/components/Footer.jsx";
 import { Header } from "@/components/Header.jsx";
 import { MapView } from "@/components/MapView.jsx";
 import { Results } from "@/components/Results.jsx";
-import { bboxOfPoints, bboxOfShapes, isInNYC, miles, project } from "@/lib/geo.js";
+import { AREA_SHAPES, STATE_VIEW, bboxOfPoints, bboxOfShapes, inArea, isInNY, miles, project } from "@/lib/geo.js";
 import { findPlace } from "@/lib/geocode.js";
 import { trackEvent } from "@/lib/analytics.js";
 import { readUrl, writeUrl } from "@/lib/url-state.js";
-import { BOROUGH_SHAPES } from "@/data/nyc-map.js";
 
 const PAGE = 24;
 const WHOLE_CITY = bboxOfShapes();
 const COUNTS = restaurants.reduce((acc, r) => ({ ...acc, [r.borough]: (acc[r.borough] ?? 0) + 1 }), {});
+COUNTS.NYC = restaurants.filter((r) => inArea(r, "NYC")).length;
 
 export default function App() {
   const { t } = useI18n();
@@ -90,7 +90,7 @@ export default function App() {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const { latitude: lat, longitude: lon } = coords;
-        if (!isInNYC(lat, lon)) {
+        if (!isInNY(lat, lon)) {
           setPlace(null);
           setStatus("error");
           setMessage(t("finder.errors.outside"));
@@ -143,7 +143,7 @@ export default function App() {
   const { items, distances } = useMemo(() => {
     const needle = query.trim().toLowerCase();
     let list = restaurants.filter(
-      (r) => (borough === "All" || r.borough === borough) && (!needle || `${r.name} ${r.address} ${r.zip}`.toLowerCase().includes(needle)),
+      (r) => inArea(r, borough) && (!needle || `${r.name} ${r.address} ${r.zip}`.toLowerCase().includes(needle)),
     );
     // File order is not alphabetical once later rows are appended, so sort here.
     // Id is the tie-break, which keeps the original rows in their previous order.
@@ -166,12 +166,18 @@ export default function App() {
       return { key: `spot-${selected.id}`, bbox: [x - 70, y - 70, x + 70, y + 70], maxScale: 5 };
     }
     if (place) {
-      const points = [project(place.lon, place.lat), ...items.slice(0, 4).map((r) => project(r.lon, r.lat))];
-      return { key: `place-${place.lat}-${place.lon}-${borough}-${items.length}`, bbox: bboxOfPoints(points), maxScale: 6 };
+      // Zoom in close around the visitor: fit the spots within about 1.5 miles (up to 4),
+      // or the single nearest spot when none is that close, and never wider than needed.
+      const near = items.slice(0, 4).filter((r) => distances.get(r.id) <= 1.5);
+      const fit = near.length ? near : items.slice(0, 1);
+      const [px, py] = project(place.lon, place.lat);
+      const points = [[px - 18, py - 18], [px + 18, py + 18], ...fit.map((r) => project(r.lon, r.lat))];
+      return { key: `place-${place.lat}-${place.lon}-${borough}-${items.length}`, bbox: bboxOfPoints(points), maxScale: 9 };
     }
-    if (borough !== "All") return { key: `borough-${borough}`, bbox: BOROUGH_SHAPES[borough].bbox, maxScale: 6 };
-    return { key: "all", bbox: WHOLE_CITY, maxScale: 6 };
-  }, [selected, place, borough, items]);
+    if (borough === "NYC") return { key: "nyc", bbox: WHOLE_CITY, maxScale: 6 };
+    if (borough !== "All") return { key: `borough-${borough}`, bbox: AREA_SHAPES[borough].bbox, maxScale: 6 };
+    return { key: "all", bbox: STATE_VIEW, maxScale: 6 };
+  }, [selected, place, borough, items, distances]);
 
   const showOnMap = (id) => {
     setSelectedId(id);
