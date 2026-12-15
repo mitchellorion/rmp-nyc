@@ -28,6 +28,11 @@ works on GitHub Pages without a router and prints cleanly:
 | Accessibility statement | `public/accessibility.html` |
 | One-pager for partners and funders | `public/partners.html` |
 
+County, city, and neighborhood pages are generated at build time from `restaurants.json`
+(`/ny/`, `/ny/brooklyn/`, `/ny/erie-county/`, `/ny/buffalo/`, and so on) and listed in
+`sitemap.xml`. A county page exists for each county with a listing. NYC boroughs use their
+common names. A city or neighborhood page exists at 3 or more listings.
+
 They share `public/legal.css`. The footer links to all of them with relative URLs
 (`terms.html`), which is why there is no leading slash. Replace
 `hello@snapmapnyc.com` with an address you actually monitor before launch.

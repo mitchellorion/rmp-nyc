@@ -29,6 +29,8 @@ export function Finder({
   onQuery,
   onReset,
   canReset,
+  areaName = "",
+  onClearArea,
 }) {
   const { t, formatNumber } = useI18n();
   const busy = status === "loading";
@@ -48,6 +50,14 @@ export function Finder({
         <span className="bg-[linear-gradient(transparent_62%,var(--accent)_62%,var(--accent)_92%,transparent_92%)]">{t("finder.title")}</span>
       </h1>
       <p className="mt-3 text-lg leading-snug text-ink">{t("finder.intro")}</p>
+      {areaName ? (
+        <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border-2 border-ink bg-accent px-3 py-2 font-display text-sm font-bold text-ink" role="status">
+          <span>{t("finder.areaNote", { area: areaName })}</span>
+          <button type="button" onClick={onClearArea} className={twMerge("inline-flex min-h-11 items-center rounded-lg border-2 border-ink bg-white px-3", focusRing)}>
+            {t("finder.areaClear")}
+          </button>
+        </p>
+      ) : null}
 
       <div className="mt-6 space-y-5">
         <div>
@@ -59,14 +69,17 @@ export function Finder({
             <span
               aria-hidden="true"
               className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 border-ink"
-              style={{ background: borough === "All" ? STATE_COLORS : borough === "NYC" ? NYC_COLORS : AREA_VAR[borough] }}
+              style={{ background: areaName ? "var(--accent)" : borough === "All" ? STATE_COLORS : borough === "NYC" ? NYC_COLORS : AREA_VAR[borough] }}
             />
             <select
               id="borough"
-              value={borough}
-              onChange={(event) => onBorough(event.target.value)}
+              value={areaName ? "__area" : borough}
+              onChange={(event) => {
+                if (event.target.value !== "__area") onBorough(event.target.value);
+              }}
               className={twMerge(fieldClass, "cursor-pointer appearance-none pl-11 pr-11 font-display font-bold")}
             >
+              {areaName ? <option value="__area">{areaName}</option> : null}
               <option value="All">{t("finder.boroughAll")} ({formatNumber(total)})</option>
               <optgroup label={t("finder.groupCity")}>
                 <option value="NYC">{t("finder.allBoroughs")} ({formatNumber(counts.NYC ?? 0)})</option>
