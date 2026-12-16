@@ -7,6 +7,7 @@ export default {
   header: {
     home: "{brand}, back to the top",
     about: "How it works",
+    places: "Places",
   },
   finder: {
     eyebrow: "Restaurant Meals Program",
@@ -37,6 +38,8 @@ export default {
       unsupported: "This browser can't share your location. You can type your address instead.",
     },
     foundNear: "Showing spots nearest to {place}.",
+    areaNote: "Showing {area}.",
+    areaClear: "Show the whole state",
   },
   results: {
     title: "Places that take EBT",
@@ -60,6 +63,8 @@ export default {
     zoomIn: "Zoom in",
     zoomOut: "Zoom out",
     fit: "See the whole area",
+    full: "Full screen",
+    exitFull: "Exit full screen",
     close: "Close",
     you: "You are here",
     sticker: "{count} spots",
@@ -93,6 +98,7 @@ export default {
     note: "Snap Map NYC is an independent guide. It is not run by the City or State, and it is not affiliated with the USDA or the New York State Office of Temporary and Disability Assistance. The list can change, so please confirm with the restaurant before you go.",
     privacy: "No accounts, no cookies, no tracking that follows you. An address you type is only used to sort the list.",
     credits: "Borough outlines: NYC Open Data. County outlines, streets and parks: Overture Maps. Address search and map data: © OpenStreetMap contributors.",
+    places: "Counties and cities",
     legalLabel: "The fine print",
     legal: {
       terms: "Terms of use",

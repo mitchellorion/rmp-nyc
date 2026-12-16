@@ -9,6 +9,7 @@ import { MapView } from "@/components/MapView.jsx";
 import { Results } from "@/components/Results.jsx";
 import { AREA_SHAPES, STATE_VIEW, bboxOfPoints, bboxOfShapes, inArea, isInNY, miles, project } from "@/lib/geo.js";
 import { findPlace } from "@/lib/geocode.js";
+import { buildCatalog } from "@/lib/places.js";
 import { trackEvent } from "@/lib/analytics.js";
 import { readUrl, writeUrl } from "@/lib/url-state.js";
 
@@ -16,11 +17,24 @@ const PAGE = 24;
 const WHOLE_CITY = bboxOfShapes();
 const COUNTS = restaurants.reduce((acc, r) => ({ ...acc, [r.borough]: (acc[r.borough] ?? 0) + 1 }), {});
 COUNTS.NYC = restaurants.filter((r) => inArea(r, "NYC")).length;
+const CATALOG = buildCatalog(restaurants);
+
+function paddedAreaBBox(listings) {
+  const points = listings.map((r) => project(r.lon, r.lat));
+  const [x0, y0, x1, y1] = bboxOfPoints(points);
+  const dx = Math.max((x1 - x0) * 0.2, 50);
+  const dy = Math.max((y1 - y0) * 0.2, 50);
+  return [x0 - dx, y0 - dy, x1 + dx, y1 + dy];
+}
 
 export default function App() {
   const { t } = useI18n();
   const initial = useRef(readUrl()).current;
-  const [borough, setBorough] = useState(initial.borough);
+  const initialArea = CATALOG.bySlug.get(initial.area) ?? null;
+  const initialIsBorough = initialArea?.kind === "county" && initialArea.boroughName;
+  const embed = initial.embed;
+  const [borough, setBorough] = useState(initialIsBorough ? initialArea.boroughName : initial.borough);
+  const [areaSlug, setAreaSlug] = useState(initialArea && !initialIsBorough ? initialArea.slug : null);
   const [category, setCategory] = useState("rmp");
   const [query, setQuery] = useState("");
   const [addressText, setAddressText] = useState(initial.near);
@@ -70,9 +84,21 @@ export default function App() {
     return () => lookup.current?.abort();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const active = areaSlug ? (CATALOG.bySlug.get(areaSlug) ?? null) : null;
+
   useEffect(() => {
-    writeUrl({ borough, near: place ? addressText.trim() : "" });
-  }, [borough, place, addressText]);
+    if (embed) return;
+    writeUrl({ borough, near: place ? addressText.trim() : "", area: active?.slug ?? "" });
+  }, [borough, place, addressText, active, embed]);
+
+  useEffect(() => {
+    if (!embed) return undefined;
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex";
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, [embed]);
 
   const onSubmitAddress = (event) => {
     event.preventDefault();
@@ -122,6 +148,7 @@ export default function App() {
   const reset = () => {
     clearAddress();
     setBorough("All");
+    setAreaSlug(null);
     setCategory("rmp");
     setQuery("");
     setSelectedId(null);
@@ -129,6 +156,7 @@ export default function App() {
 
   const chooseBorough = (name) => {
     setBorough(name);
+    setAreaSlug(null);
     setSelectedId(null);
     setShown(PAGE);
   };
@@ -142,9 +170,10 @@ export default function App() {
   // Filter, then sort: nearest first when there is an address, otherwise A to Z.
   const { items, distances } = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    let list = restaurants.filter(
-      (r) => inArea(r, borough) && (!needle || `${r.name} ${r.address} ${r.zip}`.toLowerCase().includes(needle)),
-    );
+    let list = restaurants.filter((r) => {
+      const inPlace = active ? active.idSet.has(r.id) : inArea(r, borough);
+      return inPlace && (!needle || `${r.name} ${r.address} ${r.zip}`.toLowerCase().includes(needle));
+    });
     // File order is not alphabetical once later rows are appended, so sort here.
     // Id is the tie-break, which keeps the original rows in their previous order.
     if (!place) {
@@ -154,9 +183,9 @@ export default function App() {
     const map = new Map(list.map((r) => [r.id, miles(place.lat, place.lon, r.lat, r.lon)]));
     list = [...list].sort((a, b) => map.get(a.id) - map.get(b.id));
     return { items: list, distances: map };
-  }, [borough, query, place]);
+  }, [borough, query, place, active]);
 
-  useEffect(() => setShown(PAGE), [borough, query, place, category]);
+  useEffect(() => setShown(PAGE), [borough, query, place, category, areaSlug]);
 
   const selected = items.find((r) => r.id === selectedId) ?? null;
 
@@ -174,10 +203,11 @@ export default function App() {
       const points = [[px - 18, py - 18], [px + 18, py + 18], ...fit.map((r) => project(r.lon, r.lat))];
       return { key: `place-${place.lat}-${place.lon}-${borough}-${items.length}`, bbox: bboxOfPoints(points), maxScale: 9 };
     }
+    if (active) return { key: `area-${active.slug}`, bbox: paddedAreaBBox(active.listings), maxScale: 8 };
     if (borough === "NYC") return { key: "nyc", bbox: WHOLE_CITY, maxScale: 6 };
     if (borough !== "All") return { key: `borough-${borough}`, bbox: AREA_SHAPES[borough].bbox, maxScale: 6 };
     return { key: "all", bbox: STATE_VIEW, maxScale: 6 };
-  }, [selected, place, borough, items, distances]);
+  }, [selected, place, borough, items, distances, active]);
 
   const showOnMap = (id) => {
     setSelectedId(id);
@@ -194,7 +224,23 @@ export default function App() {
     if (index >= shown) setShown(Math.ceil((index + 1) / PAGE) * PAGE);
   };
 
-  const canReset = borough !== "All" || !!query || !!place || !!addressText || category !== "rmp";
+  const canReset = borough !== "All" || !!query || !!place || !!addressText || category !== "rmp" || !!active;
+
+  const map = (
+    <MapView
+      items={items}
+      selectedId={selected?.id ?? null}
+      onSelect={pickPin}
+      user={place}
+      focus={focus}
+      borough={borough}
+      onBorough={chooseBorough}
+    />
+  );
+
+  if (embed) {
+    return <div className="h-[100dvh] w-full bg-water">{map}</div>;
+  }
 
   return (
     <div id="top" tabIndex={-1} className="min-h-screen bg-paper font-body text-ink outline-none">
@@ -221,6 +267,11 @@ export default function App() {
               onQuery={setQuery}
               onReset={reset}
               canReset={canReset}
+              areaName={active?.name ?? ""}
+              onClearArea={() => {
+                setAreaSlug(null);
+                setSelectedId(null);
+              }}
             />
           </div>
 
@@ -228,15 +279,7 @@ export default function App() {
             ref={mapRef}
             className="h-[62vh] min-h-[22rem] overflow-hidden rounded-[1.75rem] border-2 border-ink bg-water shadow-block lg:sticky lg:top-24 lg:self-start lg:col-start-2 lg:row-span-2 lg:row-start-1"
           >
-            <MapView
-              items={items}
-              selectedId={selected?.id ?? null}
-              onSelect={pickPin}
-              user={place}
-              focus={focus}
-              borough={borough}
-              onBorough={chooseBorough}
-            />
+            {map}
           </div>
 
           <div className="lg:col-start-1 lg:row-start-2">
@@ -247,7 +290,7 @@ export default function App() {
               onShow={showOnMap}
               shown={shown}
               onMore={() => setShown((n) => n + PAGE)}
-              borough={borough}
+              borough={active ? active.name : borough}
               hasPlace={!!place}
               onReset={reset}
             />

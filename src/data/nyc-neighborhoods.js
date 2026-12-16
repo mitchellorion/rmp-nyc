@@ -1,0 +1,60 @@
+// NYC listings have a borough and a ZIP, not a city. These groups turn ZIPs into
+// neighborhood pages. Names come from the NYC Health Department MODZCTA labels
+// (nychealth/coronavirus-data, totals/data-by-modzcta.csv): each ZIP's label is a
+// slash-separated list of neighborhoods, and the name below is one of those names.
+// A group becomes a page only when it has at least CITY_MIN listings.
+
+export const NYC_NEIGHBORHOODS = [
+  { name: "Chelsea", slug: "chelsea", borough: "Manhattan", zips: ["10001", "10011"] },
+  { name: "Lower East Side", slug: "lower-east-side", borough: "Manhattan", zips: ["10002"] },
+  { name: "Chinatown", slug: "chinatown", borough: "Manhattan", zips: ["10013"] },
+  { name: "Flatiron", slug: "flatiron", borough: "Manhattan", zips: ["10010"] },
+  { name: "Hell's Kitchen", slug: "hells-kitchen", borough: "Manhattan", zips: ["10018", "10019", "10036"] },
+  { name: "Central Harlem", slug: "central-harlem", borough: "Manhattan", zips: ["10026", "10027"] },
+  { name: "Hamilton Heights", slug: "hamilton-heights", borough: "Manhattan", zips: ["10031"] },
+  { name: "Washington Heights", slug: "washington-heights", borough: "Manhattan", zips: ["10032", "10033", "10040"] },
+  { name: "Inwood", slug: "inwood", borough: "Manhattan", zips: ["10034"] },
+  { name: "East Harlem", slug: "east-harlem", borough: "Manhattan", zips: ["10029", "10035"] },
+
+  { name: "Downtown Brooklyn", slug: "downtown-brooklyn", borough: "Brooklyn", zips: ["11201"] },
+  { name: "East Flatbush", slug: "east-flatbush", borough: "Brooklyn", zips: ["11203"] },
+  { name: "Bensonhurst", slug: "bensonhurst", borough: "Brooklyn", zips: ["11204"] },
+  { name: "Bath Beach", slug: "bath-beach", borough: "Brooklyn", zips: ["11214"] },
+  { name: "Clinton Hill", slug: "clinton-hill", borough: "Brooklyn", zips: ["11205"] },
+  { name: "East New York", slug: "east-new-york", borough: "Brooklyn", zips: ["11207", "11208", "11239"] },
+  { name: "Bay Ridge", slug: "bay-ridge", borough: "Brooklyn", zips: ["11209"] },
+  { name: "Williamsburg", slug: "williamsburg", borough: "Brooklyn", zips: ["11206", "11211"] },
+  { name: "Brownsville", slug: "brownsville", borough: "Brooklyn", zips: ["11212"] },
+  { name: "Bedford-Stuyvesant", slug: "bedford-stuyvesant", borough: "Brooklyn", zips: ["11216", "11221", "11233"] },
+  { name: "Bushwick", slug: "bushwick", borough: "Brooklyn", zips: ["11237"] },
+  { name: "Sunset Park", slug: "sunset-park", borough: "Brooklyn", zips: ["11220", "11232"] },
+  { name: "Flatbush", slug: "flatbush", borough: "Brooklyn", zips: ["11226"] },
+  { name: "Sheepshead Bay", slug: "sheepshead-bay", borough: "Brooklyn", zips: ["11229", "11235"] },
+  { name: "Midwood", slug: "midwood", borough: "Brooklyn", zips: ["11230"] },
+  { name: "Coney Island", slug: "coney-island", borough: "Brooklyn", zips: ["11224"] },
+  { name: "Canarsie", slug: "canarsie", borough: "Brooklyn", zips: ["11236"] },
+  { name: "Flatlands", slug: "flatlands", borough: "Brooklyn", zips: ["11234"] },
+
+  { name: "Long Island City", slug: "long-island-city", borough: "Queens", zips: ["11101"] },
+  { name: "Ditmars-Steinway", slug: "ditmars-steinway", borough: "Queens", zips: ["11105"] },
+  { name: "Astoria", slug: "astoria", borough: "Queens", zips: ["11106"] },
+  { name: "Flushing", slug: "flushing", borough: "Queens", zips: ["11354", "11355"] },
+  { name: "Jamaica", slug: "jamaica", borough: "Queens", zips: ["11432", "11433", "11434", "11435"] },
+  { name: "Laurelton", slug: "laurelton", borough: "Queens", zips: ["11413"] },
+  { name: "Hollis", slug: "hollis", borough: "Queens", zips: ["11423"] },
+  { name: "Ozone Park", slug: "ozone-park", borough: "Queens", zips: ["11416", "11417"] },
+
+  { name: "Concourse", slug: "concourse", borough: "Bronx", zips: ["10451", "10452"] },
+  { name: "Morris Heights", slug: "morris-heights", borough: "Bronx", zips: ["10453"] },
+  { name: "Mott Haven", slug: "mott-haven", borough: "Bronx", zips: ["10455"] },
+  { name: "Morrisania", slug: "morrisania", borough: "Bronx", zips: ["10456"] },
+  { name: "Tremont", slug: "tremont", borough: "Bronx", zips: ["10457"] },
+  { name: "Fordham", slug: "fordham", borough: "Bronx", zips: ["10458"] },
+  { name: "West Farms", slug: "west-farms", borough: "Bronx", zips: ["10460"] },
+  { name: "Morris Park", slug: "morris-park", borough: "Bronx", zips: ["10461"] },
+  { name: "Parkchester", slug: "parkchester", borough: "Bronx", zips: ["10462"] },
+  { name: "Norwood", slug: "norwood", borough: "Bronx", zips: ["10467"] },
+  { name: "University Heights", slug: "university-heights", borough: "Bronx", zips: ["10468"] },
+  { name: "Castle Hill", slug: "castle-hill", borough: "Bronx", zips: ["10473"] },
+  { name: "Co-op City", slug: "co-op-city", borough: "Bronx", zips: ["10475"] },
+];

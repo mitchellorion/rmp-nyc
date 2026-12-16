@@ -45,20 +45,27 @@ public/privacy.html          # privacy notice (Nominatim, GitHub Pages, GoatCoun
 public/sponsorship.html      # sponsorship + editorial independence policy
 public/accessibility.html    # accessibility statement (WCAG 2.2 AA target)
 public/partners.html         # printable one-pager for partners and funders
+public/places.css            # style for the generated county and city pages
 tests/data.test.js           # node --test: required fields, NYC bounds, unique ids, source/verification
+tests/places.test.js         # generated pages: unique title, h1, canonical, listing minimums
 src/
   main.jsx                   # StrictMode > I18nProvider > ErrorBoundary > App
   App.jsx                    # all state (borough, address, place, query, selection), filtering, sorting, map focus
   index.css                  # palette variables, dot and wave backgrounds
   data/
     restaurants.json         # id, name, address, borough, zip, lat, lon, optional phone, website, source, verification
+    nyc-neighborhoods.js     # ZIP groups for NYC neighborhood pages (names from NYC Health MODZCTA labels)
     nyc-map.js               # BOROUGH_SHAPES: simplified outline path "d", label point, bbox per borough
     ny-regions.js            # generated: outlines of the 9 regions outside NYC, county lines, state bbox
     detail/<area>.js         # generated: roads, parks, street and place labels per area, loaded on zoom
   lib/
     geo.js                   # project(lon, lat) to map units, BOROUGHS, miles(), foodEmoji(name), bbox helpers
     geocode.js               # findPlace(text): ZIP from the list, else Nominatim
-    url-state.js             # readUrl / writeUrl for ?borough= and ?near=
+    url-state.js             # readUrl / writeUrl for ?borough=, ?near=, ?area=, and ?embed=map
+    places.js                # county, city, and neighborhood catalog (CITY_MIN is 3)
+    place-html.js            # static HTML, sitemap, and robots.txt for that catalog
+    place-pages-plugin.js    # Vite: writes those files at build time and serves them in dev
+    fullscreen.js            # requestElementFullscreen; false means use the fixed-position fallback
     analytics.js             # initAnalytics / trackEvent, cookieless and opt-out aware
     in-page.js               # jumpTo for in-page links
   components/
@@ -74,7 +81,10 @@ the "You are here" marker and the popup are HTML elements positioned from the sa
 real `<button>`s. `App.jsx` passes `focus = { key, bbox, maxScale }`; when `focus.key` changes the map
 animates there (instantly under reduced motion). Focus order: selected spot, then address plus its 4
 nearest spots, then the chosen borough, then the whole city. Drag pans (pointer capture starts after
-5 px so clicks still work), the +, -, fit buttons zoom, arrow keys and +/- work when the map has
+5 px so clicks still work), the +, -, fit buttons zoom, and a Full screen button uses the Fullscreen API or, when that
+is missing or rejects (iPhone Safari), a `position: fixed` overlay. Entering and leaving keeps the
+current center, zoom, filters, and popup. On a place page the map iframe asks the parent page to
+expand too, because a fixed overlay inside the frame cannot cover the phone. Arrow keys and +/- work when the map has
 focus, clicking a borough picks it (click again for all). Pin size and emoji grow with zoom. The mouse wheel, trackpad pinch and two-finger pinch zoom around
 the pointer.
 
@@ -102,6 +112,16 @@ default view). Below `CLUSTER_BELOW` scale the map shows one count bubble per ar
 Rows outside NYC come from `scripts/merge-statewide.py` (USDA retailer locator RMP rows, matched to
 the NY OTDA county pages; OTDA matches are `source: "NY OTDA"`, the rest USDA unverified). Pins
 are tab stops only when 25 or fewer are showing; the list is the keyboard route otherwise.
+
+## Place pages
+
+County, city, and neighborhood pages are generated from `restaurants.json` when Vite builds
+(and served the same way in dev). They are real HTML files, not redirects: `/ny/` is the index,
+`/ny/brooklyn/` (and the other boroughs) is the county page under the common name, other counties
+are `/ny/erie-county/`, and a city or neighborhood with at least 3 listings is `/ny/buffalo/` or
+`/ny/jamaica/`. The list, title, description, canonical, and JSON-LD are in the file. The map on
+each place page is the app in an iframe at `?area={slug}&embed=map`. `sitemap.xml` and `robots.txt`
+are generated with the pages. Do not hand-edit the HTML; change the data or `place-html.js`.
 
 ## Data
 

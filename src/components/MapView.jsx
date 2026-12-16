@@ -1,10 +1,11 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Maximize2, Minus, Navigation, Plus, X } from "lucide-react";
+import { Expand, Maximize2, Minus, Navigation, Plus, Shrink, X } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import { BOROUGH_SHAPES } from "@/data/nyc-map.js";
 import { COUNTY_LINES, REGION_SHAPES } from "@/data/ny-regions.js";
 import { useI18n } from "@/i18n/index.jsx";
 import { AREA_VAR, BOROUGHS, BOROUGH_VAR, REGIONS, bboxOfShapes, foodEmoji, isBorough, project } from "@/lib/geo.js";
+import { requestElementFullscreen } from "@/lib/fullscreen.js";
 import { directionsUrl, UnverifiedBadge } from "./Results.jsx";
 import { focusRing } from "./ui.jsx";
 
@@ -95,6 +96,11 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [view, setViewState] = useState(null);
   const [details, setDetails] = useState({});
+  const [nativeFull, setNativeFull] = useState(false);
+  const [cssFull, setCssFull] = useState(false);
+  const preserveZoomUntil = useRef(0);
+  const lastFittedKey = useRef(null);
+  const full = nativeFull || cssFull;
   const pointers = useRef(new Map());
   const pinch = useRef(null);
 
@@ -186,11 +192,98 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
     return () => el.removeEventListener("wheel", onWheel);
   }, [zoomAt]);
 
+  const preserveZoom = () => {
+    preserveZoomUntil.current = performance.now() + 1000;
+  };
+
   useEffect(() => {
     if (!size.w || !size.h) return;
+    const keyChanged = lastFittedKey.current !== focus.key;
+    // Fullscreen changes the box. Keep the center and zoom; a new focus still re-aims.
+    if (!keyChanged && performance.now() < preserveZoomUntil.current) return;
+    lastFittedKey.current = focus.key;
     animateTo(fitView(focus.bbox, size, focus.maxScale));
-    // Re-aim when the area to show changes, or when the map changes size.
   }, [focus.key, size.w, size.h]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const notifyParent = (on) => {
+    if (window.parent === window) return;
+    if (new URLSearchParams(window.location.search).get("embed") !== "map") return;
+    window.parent.postMessage({ type: "snapmap-fullscreen", on }, window.location.origin);
+  };
+
+  useEffect(() => {
+    const onChange = () => {
+      preserveZoomUntil.current = performance.now() + 1000;
+      const current = document.fullscreenElement || document.webkitFullscreenElement || null;
+      setNativeFull(current === wrapRef.current);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!cssFull) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      preserveZoomUntil.current = performance.now() + 1000;
+      setCssFull(false);
+      notifyParent(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [cssFull]);
+
+  useEffect(() => {
+    const onMessage = (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type !== "snapmap-fullscreen" || event.data.on) return;
+      preserveZoomUntil.current = performance.now() + 1000;
+      setCssFull(false);
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return undefined;
+    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    const id = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(id);
+  }, [cssFull, nativeFull]);
+
+  const toggleFullscreen = async () => {
+    preserveZoom();
+    if (nativeFull) {
+      const exit = document.exitFullscreen?.bind(document) || document.webkitExitFullscreen?.bind(document);
+      try {
+        await exit?.();
+      } catch {
+        setNativeFull(false);
+      }
+      return;
+    }
+    if (cssFull) {
+      setCssFull(false);
+      notifyParent(false);
+      return;
+    }
+    const ok = await requestElementFullscreen(wrapRef.current);
+    if (!ok) {
+      setCssFull(true);
+      notifyParent(true);
+    }
+  };
 
   const zoomBy = (factor) => {
     const v = viewRef.current;
@@ -388,7 +481,11 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onKeyDown={onKeyDown}
-      className={twMerge("waves-bg relative h-full w-full cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing motion-safe:animate-drift", "focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-4 focus-visible:ring-pop")}
+      className={twMerge(
+        "waves-bg relative h-full w-full cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing motion-safe:animate-drift",
+        "focus-visible:outline-none focus-visible:ring-inset focus-visible:ring-4 focus-visible:ring-pop",
+        cssFull && "fixed inset-0 z-[100] h-[100dvh] w-full touch-none overscroll-none rounded-none",
+      )}
     >
       <p id="map-hint" className="sr-only">
         {t("map.hint")}
@@ -544,7 +641,31 @@ export function MapView({ items, selectedId, onSelect, user, focus, borough, onB
         </>
       )}
 
-      <div className="absolute right-3 top-3 z-30 flex flex-col gap-2" onPointerDown={(event) => event.stopPropagation()}>
+      <div
+        className={twMerge(
+          "absolute left-3 top-3 z-40 max-w-[calc(100%-4.5rem)]",
+          full && "left-[max(0.75rem,env(safe-area-inset-left))] top-[max(0.75rem,env(safe-area-inset-top))]",
+        )}
+        onPointerDown={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={toggleFullscreen}
+          aria-pressed={full}
+          className={twMerge(
+            "inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-ink bg-accent px-3 py-2 text-left font-display text-sm font-extrabold leading-tight text-ink shadow-block-sm transition-transform hover:bg-white active:translate-x-[3px] active:translate-y-[3px] active:shadow-none motion-reduce:transition-none",
+            focusRing,
+          )}
+        >
+          {full ? <Shrink className="size-5 shrink-0" aria-hidden="true" /> : <Expand className="size-5 shrink-0" aria-hidden="true" />}
+          {full ? t("map.exitFull") : t("map.full")}
+        </button>
+      </div>
+
+      <div
+        className={twMerge("absolute right-3 top-3 z-30 flex flex-col gap-2", full && "top-[max(0.75rem,env(safe-area-inset-top))]")}
+        onPointerDown={(event) => event.stopPropagation()}
+      >
         {[
           [Plus, "map.zoomIn", () => zoomBy(1.6)],
           [Minus, "map.zoomOut", () => zoomBy(1 / 1.6)],
