@@ -106,6 +106,7 @@ export default {
       sponsorship: "Sponsorship policy",
       accessibility: "Accessibility",
       partners: "For partners",
+      share: "Share or embed",
     },
     top: "Back to the top",
   },

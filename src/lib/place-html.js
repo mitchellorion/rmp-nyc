@@ -9,6 +9,7 @@ const LEGAL = [
   ["sponsorship.html", messages.footer.legal.sponsorship],
   ["accessibility.html", messages.footer.legal.accessibility],
   ["partners.html", messages.footer.legal.partners],
+  ["share.html", messages.footer.legal.share],
 ];
 
 export function escapeHtml(value) {
