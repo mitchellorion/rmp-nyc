@@ -6,7 +6,7 @@ import { twMerge } from "tailwind-merge";
 
 // Real pages in public/, so these are plain links with relative paths (the site is served
 // from more than one base path, and there is no router).
-const LEGAL_PAGES = ["terms", "privacy", "sponsorship", "accessibility", "partners"];
+const LEGAL_PAGES = ["terms", "privacy", "sponsorship", "accessibility", "partners", "share"];
 
 function CtrlAltOrionMark() {
   return (

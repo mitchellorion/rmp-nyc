@@ -27,6 +27,7 @@ works on GitHub Pages without a router and prints cleanly:
 | Sponsorship and editorial independence | `public/sponsorship.html` |
 | Accessibility statement | `public/accessibility.html` |
 | One-pager for partners and funders | `public/partners.html` |
+| Share or embed (link card, badge, live map) | `public/share.html` |
 
 County, city, and neighborhood pages are generated at build time from `restaurants.json`
 (`/ny/`, `/ny/brooklyn/`, `/ny/erie-county/`, `/ny/buffalo/`, and so on) and listed in

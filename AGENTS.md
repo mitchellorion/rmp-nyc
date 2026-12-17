@@ -14,8 +14,8 @@ one colour per borough, bouncing pins, wobbling stickers.
 
 A **Vite + React** single-page app (JSX), styled with **Tailwind CSS v4** (utilities; tokens in
 `tailwind.config.cjs`, CSS variables in `src/index.css`). No router: one page with the anchors
-`#top` and `#about`, plus plain HTML pages in `public/` for the legal text and the partner
-one-pager, linked from the footer with relative `terms.html`-style URLs. Every `<a href="#id">` takes `onClick={jumpTo}` from `src/lib/in-page.js`
+`#top` and `#about`, plus plain HTML pages in `public/` for the legal text, the partner
+one-pager and the share/embed page, linked from the footer with relative `terms.html`-style URLs. Every `<a href="#id">` takes `onClick={jumpTo}` from `src/lib/in-page.js`
 (the `<base href>` would otherwise turn the click into a load of `/#id` and lose `?borough=`).
 Icons come from `lucide-react`. There is no map library: the map is drawn by hand (see below).
 `package.json` is empty; do not `npm install` anything. React, react-dom, vite, lucide-react,
@@ -45,6 +45,7 @@ public/privacy.html          # privacy notice (Nominatim, GitHub Pages, GoatCoun
 public/sponsorship.html      # sponsorship + editorial independence policy
 public/accessibility.html    # accessibility statement (WCAG 2.2 AA target)
 public/partners.html         # printable one-pager for partners and funders
+public/share.html            # copy-paste embeds for other sites: link card, badge, live map iframe (inline styles, no scripts)
 public/places.css            # style for the generated county and city pages
 tests/data.test.js           # node --test: required fields, NYC bounds, unique ids, source/verification
 tests/places.test.js         # generated pages: unique title, h1, canonical, listing minimums
