@@ -45,6 +45,7 @@ public/privacy.html          # privacy notice (Nominatim, GitHub Pages, GoatCoun
 public/sponsorship.html      # sponsorship + editorial independence policy
 public/accessibility.html    # accessibility statement (WCAG 2.2 AA target)
 public/partners.html         # printable one-pager for partners and funders
+public/embed.html            # embed code for partners: iframe snippets for ?embed=map areas
 public/places.css            # style for the generated county and city pages
 tests/data.test.js           # node --test: required fields, NYC bounds, unique ids, source/verification
 tests/places.test.js         # generated pages: unique title, h1, canonical, listing minimums
@@ -120,7 +121,7 @@ County, city, and neighborhood pages are generated from `restaurants.json` when 
 `/ny/brooklyn/` (and the other boroughs) is the county page under the common name, other counties
 are `/ny/erie-county/`, and a city or neighborhood with at least 3 listings is `/ny/buffalo/` or
 `/ny/jamaica/`. The list, title, description, canonical, and JSON-LD are in the file. The map on
-each place page is the app in an iframe at `?area={slug}&embed=map`. `sitemap.xml` and `robots.txt`
+each place page is the app in an iframe at `?area={slug}&embed=map`. `public/embed.html` gives partners iframe code for the whole state, NYC, a borough or a region (`?embed=map`, `?borough={area}&embed=map`); it is linked from the footer, the About section and `partners.html`. `sitemap.xml` and `robots.txt`
 are generated with the pages. Do not hand-edit the HTML; change the data or `place-html.js`.
 
 ## Data
