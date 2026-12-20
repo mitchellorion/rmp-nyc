@@ -93,6 +93,8 @@ export default {
         text: "Restaurants can join or leave the program at any time, and hours change. A quick call saves you a trip. Every spot with a phone number has a Call button.",
       },
     ],
+    embed: "Run a nonprofit, clinic, library, or newsroom? Put the live map on your own site for free.",
+    embedLink: "Get the embed code",
   },
   footer: {
     note: "Snap Map NYC is an independent guide. It is not run by the City or State, and it is not affiliated with the USDA or the New York State Office of Temporary and Disability Assistance. The list can change, so please confirm with the restaurant before you go.",
@@ -106,6 +108,7 @@ export default {
       sponsorship: "Sponsorship policy",
       accessibility: "Accessibility",
       partners: "For partners",
+      embed: "Embed the map",
     },
     top: "Back to the top",
   },
