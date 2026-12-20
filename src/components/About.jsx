@@ -1,4 +1,6 @@
+import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/index.jsx";
+import { focusRing } from "./ui.jsx";
 
 const TILTS = ["md:-rotate-1", "md:rotate-1", "md:-rotate-[0.5deg]"];
 const FILLS = ["var(--manhattan)", "var(--queens)", "var(--brooklyn)"];
@@ -26,6 +28,12 @@ export function About() {
           </li>
         ))}
       </ul>
+      <p className="mt-6 text-base text-ink">
+        {t("about.embed")}{" "}
+        <a href="embed.html" className={twMerge("font-bold underline decoration-2 underline-offset-4", focusRing)}>
+          {t("about.embedLink")}
+        </a>
+      </p>
     </section>
   );
 }
