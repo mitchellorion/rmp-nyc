@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff4d6" />
+    <title>Share or embed | Snap Map NYC</title>
+    <meta
+      name="description"
+      content="Copy-paste code to put Snap Map NYC on your website: a link card, a badge, or the live map of New York City restaurants that take EBT."
+    />
+    <link rel="canonical" href="https://snapmapnyc.com/share.html" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"
+    />
+    <link rel="stylesheet" href="legal.css" />
+    <style>
+      .stage {
+        margin: 1rem 0;
+        padding: 1.5rem;
+        border: 2px dashed var(--ink);
+        border-radius: 1rem;
+        background: #fff;
+      }
+      .code {
+        margin: 0;
+        padding: 0.85rem 1rem;
+        max-height: 14rem;
+        overflow: auto;
+        border: 2px solid var(--ink);
+        border-radius: 0.75rem;
+        background: #fbfaf5;
+        font: 400 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .code:focus-visible {
+        outline: 3px solid var(--pop);
+        outline-offset: 3px;
+      }
+      .copy {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0.55rem 1rem;
+        border: 2px solid var(--ink);
+        border-radius: 0.75rem;
+        background: var(--pop);
+        color: var(--ink);
+        box-shadow: 3px 3px 0 var(--ink);
+        font: 700 0.9rem/1 "Gabarito", system-ui, sans-serif;
+        cursor: pointer;
+      }
+      .copy:active {
+        transform: translate(3px, 3px);
+        box-shadow: none;
+      }
+      .copied {
+        margin-left: 0.5rem;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the text</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="brand" href="./">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 2c-6 0-10.5 4.4-10.5 10.2C5.5 20 16 30 16 30s10.5-10 10.5-17.8C26.5 6.4 22 2 16 2Z" fill="#ffc93c" stroke="#1b1530" stroke-width="2" />
+            <circle cx="16" cy="12" r="4" fill="#fff" stroke="#1b1530" stroke-width="2" />
+          </svg>
+          Snap Map NYC
+        </a>
+        <a class="back" href="./">Back to the map</a>
+      </div>
+    </header>
+
+    <main id="main" class="wrap" tabindex="-1">
+      <p class="eyebrow">Share Snap Map NYC</p>
+      <h1>Put the map on your site</h1>
+      <p class="lede">
+        If you help New Yorkers find food, you can link to Snap Map NYC from your own page. Copy one
+        of these into any page or newsletter that accepts HTML.
+      </p>
+      <p>
+        Each one is plain HTML with no scripts, cookies, or tracking, and each one links to
+        snapmapnyc.com.
+      </p>
+
+      <h2 id="card">Link card</h2>
+      <p>A small card for a resource page, a sidebar, or an email newsletter.</p>
+      <div class="stage">
+        <a href="https://snapmapnyc.com/?borough=NYC" style="display:block;box-sizing:border-box;width:100%;max-width:22rem;margin:0;padding:1.1rem 1.2rem 1.25rem;background:#1b1530;color:#fff4d6;border:2px solid #1b1530;border-radius:1.25rem;box-shadow:5px 5px 0 0 #ff5a3c;text-decoration:none;text-align:left;font:400 1rem/1.4 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
+  <span style="display:flex;align-items:center;gap:0.6rem;">
+    <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true" focusable="false" style="flex:none;display:block;"><path d="M16 29C9.5 21.5 5.5 17 5.5 12.2a10.5 10.5 0 0 1 21 0C26.5 17 22.5 21.5 16 29Z" fill="#ff5a3c" stroke="#fff4d6" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="12" r="4.4" fill="#fff" stroke="#1b1530" stroke-width="2.2"/><circle cx="16" cy="12" r="1.5" fill="#1b1530"/></svg>
+    <span style="display:block;line-height:1.15;">
+      <span style="display:block;font:800 1.25rem/1.1 Gabarito,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:-0.01em;color:#fff4d6;">Snap Map NYC</span>
+      <span style="display:block;font-size:0.8rem;font-weight:700;color:#fff4d6;">Hot meals you can pay for with EBT</span>
+    </span>
+  </span>
+  <span style="display:block;margin:0.9rem 0 0;font:800 1.35rem/1.2 Gabarito,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:-0.01em;color:#ffffff;">Find restaurants that take EBT near you!</span>
+  <span style="display:block;margin:0.5rem 0 0;font-size:0.95rem;color:#fff4d6;">A free map of spots in all five boroughs that take EBT through the Restaurant Meals Program. Type your address and see the closest ones first.</span>
+  <span style="display:inline-block;margin:1rem 0 0;padding:0.6rem 1rem;background:#ff5a3c;color:#1b1530;border:2px solid #fff4d6;border-radius:0.75rem;box-shadow:3px 3px 0 0 #fff4d6;font:700 1rem/1.2 Gabarito,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">Open the map at snapmapnyc.com &rarr;</span>
+</a>
+      </div>
+      <pre class="code" id="code-card" tabindex="0" aria-label="Code for the link card"><code>&lt;!-- Snap Map NYC link card. Paste anywhere that accepts HTML. No scripts, no tracking. --&gt;
+&lt;a href=&quot;https://snapmapnyc.com/?borough=NYC&quot; style=&quot;display:block;box-sizing:border-box;width:100%;max-width:22rem;margin:0;padding:1.1rem 1.2rem 1.25rem;background:#1b1530;color:#fff4d6;border:2px solid #1b1530;border-radius:1.25rem;box-shadow:5px 5px 0 0 #ff5a3c;text-decoration:none;text-align:left;font:400 1rem/1.4 &#x27;Atkinson Hyperlegible&#x27;,system-ui,-apple-system,&#x27;Segoe UI&#x27;,Roboto,Arial,sans-serif;&quot;&gt;
+  &lt;span style=&quot;display:flex;align-items:center;gap:0.6rem;&quot;&gt;
+    &lt;svg viewBox=&quot;0 0 32 32&quot; width=&quot;40&quot; height=&quot;40&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot; style=&quot;flex:none;display:block;&quot;&gt;&lt;path d=&quot;M16 29C9.5 21.5 5.5 17 5.5 12.2a10.5 10.5 0 0 1 21 0C26.5 17 22.5 21.5 16 29Z&quot; fill=&quot;#ff5a3c&quot; stroke=&quot;#fff4d6&quot; stroke-width=&quot;2.4&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;4.4&quot; fill=&quot;#fff&quot; stroke=&quot;#1b1530&quot; stroke-width=&quot;2.2&quot;/&gt;&lt;circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;1.5&quot; fill=&quot;#1b1530&quot;/&gt;&lt;/svg&gt;
+    &lt;span style=&quot;display:block;line-height:1.15;&quot;&gt;
+      &lt;span style=&quot;display:block;font:800 1.25rem/1.1 Gabarito,system-ui,-apple-system,&#x27;Segoe UI&#x27;,Roboto,Arial,sans-serif;letter-spacing:-0.01em;color:#fff4d6;&quot;&gt;Snap Map NYC&lt;/span&gt;
+      &lt;span style=&quot;display:block;font-size:0.8rem;font-weight:700;color:#fff4d6;&quot;&gt;Hot meals you can pay for with EBT&lt;/span&gt;
+    &lt;/span&gt;
+  &lt;/span&gt;
+  &lt;span style=&quot;display:block;margin:0.9rem 0 0;font:800 1.35rem/1.2 Gabarito,system-ui,-apple-system,&#x27;Segoe UI&#x27;,Roboto,Arial,sans-serif;letter-spacing:-0.01em;color:#ffffff;&quot;&gt;Find restaurants that take EBT near you!&lt;/span&gt;
+  &lt;span style=&quot;display:block;margin:0.5rem 0 0;font-size:0.95rem;color:#fff4d6;&quot;&gt;A free map of spots in all five boroughs that take EBT through the Restaurant Meals Program. Type your address and see the closest ones first.&lt;/span&gt;
+  &lt;span style=&quot;display:inline-block;margin:1rem 0 0;padding:0.6rem 1rem;background:#ff5a3c;color:#1b1530;border:2px solid #fff4d6;border-radius:0.75rem;box-shadow:3px 3px 0 0 #fff4d6;font:700 1rem/1.2 Gabarito,system-ui,-apple-system,&#x27;Segoe UI&#x27;,Roboto,Arial,sans-serif;&quot;&gt;Open the map at snapmapnyc.com &amp;rarr;&lt;/span&gt;
+&lt;/a&gt;</code></pre>
+      <p class="copy-row"><button class="copy" type="button" data-copy="code-card">Copy the card code</button> <span class="copied" role="status"></span></p>
+      <h2 id="badge">Badge</h2>
+      <p>A one-line pill for a footer, a list of links, or a tight spot.</p>
+      <div class="stage">
+        <a href="https://snapmapnyc.com/?borough=NYC" style="display:inline-flex;align-items:center;gap:0.5rem;box-sizing:border-box;max-width:100%;padding:0.45rem 0.9rem 0.45rem 0.55rem;background:#1b1530;color:#fff4d6;border:2px solid #1b1530;border-radius:999px;box-shadow:3px 3px 0 0 #ff5a3c;text-decoration:none;font:700 0.95rem/1.2 Gabarito,system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;">
+  <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false" style="flex:none;display:block;"><path d="M16 29C9.5 21.5 5.5 17 5.5 12.2a10.5 10.5 0 0 1 21 0C26.5 17 22.5 21.5 16 29Z" fill="#ff5a3c" stroke="#fff4d6" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="12" r="4.4" fill="#fff" stroke="#1b1530" stroke-width="2.2"/><circle cx="16" cy="12" r="1.5" fill="#1b1530"/></svg>
+  <span>Find restaurants that take EBT near you <span style="font-weight:800;color:#ffffff;">&middot; snapmapnyc.com</span></span>
+</a>
+      </div>
+      <pre class="code" id="code-badge" tabindex="0" aria-label="Code for the badge"><code>&lt;!-- Snap Map NYC badge. Paste anywhere that accepts HTML. No scripts, no tracking. --&gt;
+&lt;a href=&quot;https://snapmapnyc.com/?borough=NYC&quot; style=&quot;display:inline-flex;align-items:center;gap:0.5rem;box-sizing:border-box;max-width:100%;padding:0.45rem 0.9rem 0.45rem 0.55rem;background:#1b1530;color:#fff4d6;border:2px solid #1b1530;border-radius:999px;box-shadow:3px 3px 0 0 #ff5a3c;text-decoration:none;font:700 0.95rem/1.2 Gabarito,system-ui,-apple-system,&#x27;Segoe UI&#x27;,Roboto,Arial,sans-serif;&quot;&gt;
+  &lt;svg viewBox=&quot;0 0 32 32&quot; width=&quot;26&quot; height=&quot;26&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot; style=&quot;flex:none;display:block;&quot;&gt;&lt;path d=&quot;M16 29C9.5 21.5 5.5 17 5.5 12.2a10.5 10.5 0 0 1 21 0C26.5 17 22.5 21.5 16 29Z&quot; fill=&quot;#ff5a3c&quot; stroke=&quot;#fff4d6&quot; stroke-width=&quot;2.4&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;4.4&quot; fill=&quot;#fff&quot; stroke=&quot;#1b1530&quot; stroke-width=&quot;2.2&quot;/&gt;&lt;circle cx=&quot;16&quot; cy=&quot;12&quot; r=&quot;1.5&quot; fill=&quot;#1b1530&quot;/&gt;&lt;/svg&gt;
+  &lt;span&gt;Find restaurants that take EBT near you &lt;span style=&quot;font-weight:800;color:#ffffff;&quot;&gt;&amp;middot; snapmapnyc.com&lt;/span&gt;&lt;/span&gt;
+&lt;/a&gt;</code></pre>
+      <p class="copy-row"><button class="copy" type="button" data-copy="code-badge">Copy the badge code</button> <span class="copied" role="status"></span></p>
+      <h2 id="map">Live map</h2>
+      <p>The working map of New York City, with every spot as a pin, for pages that have room for it.</p>
+      <div class="stage">
+        <iframe src="https://snapmapnyc.com/?borough=NYC&embed=map" title="Snap Map NYC: restaurants that take EBT in New York City" loading="lazy" style="display:block;width:100%;max-width:56rem;height:30rem;border:2px solid #1b1530;border-radius:1.25rem;box-shadow:5px 5px 0 0 #1b1530;background:#b9e3ff;" allow="fullscreen"></iframe>
+<p style="margin:0.6rem 0 0;font:400 0.9rem/1.4 system-ui,sans-serif;"><a href="https://snapmapnyc.com/?borough=NYC">Open the full map, with the list and address search, at snapmapnyc.com</a></p>
+      </div>
+      <pre class="code" id="code-map" tabindex="0" aria-label="Code for the live map"><code>&lt;!-- Snap Map NYC live map. A working map of NYC spots that take EBT, for pages with room for it. --&gt;
+&lt;iframe src=&quot;https://snapmapnyc.com/?borough=NYC&amp;embed=map&quot; title=&quot;Snap Map NYC: restaurants that take EBT in New York City&quot; loading=&quot;lazy&quot; style=&quot;display:block;width:100%;max-width:56rem;height:30rem;border:2px solid #1b1530;border-radius:1.25rem;box-shadow:5px 5px 0 0 #1b1530;background:#b9e3ff;&quot; allow=&quot;fullscreen&quot;&gt;&lt;/iframe&gt;
+&lt;p style=&quot;margin:0.6rem 0 0;font:400 0.9rem/1.4 system-ui,sans-serif;&quot;&gt;&lt;a href=&quot;https://snapmapnyc.com/?borough=NYC&quot;&gt;Open the full map, with the list and address search, at snapmapnyc.com&lt;/a&gt;&lt;/p&gt;</code></pre>
+      <p class="copy-row"><button class="copy" type="button" data-copy="code-map">Copy the map code</button> <span class="copied" role="status"></span></p>
+
+      <ul class="legal-nav">
+        <li><a href="partners.html">For partners</a></li>
+        <li><a href="terms.html">Terms of use</a></li>
+        <li><a href="privacy.html">Privacy</a></li>
+        <li><a href="accessibility.html">Accessibility</a></li>
+        <li><a href="./">Back to the map</a></li>
+      </ul>
+    </main>
+
+    <footer class="site-foot">
+      <div class="wrap">
+        <p><strong>Snap Map NYC</strong> is an independent guide.</p>
+        <p>
+          Not run by the City or State. Not affiliated with the USDA or NYS OTDA. Restaurant
+          participation can change, so confirm before you go.
+        </p>
+      </div>
+    </footer>
+    <script>
+      document.querySelectorAll("button[data-copy]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var code = document.getElementById(button.dataset.copy);
+          var status = button.nextElementSibling;
+          var text = code.textContent;
+          function selectIt() {
+            var range = document.createRange();
+            range.selectNodeContents(code);
+            var sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            status.textContent = "Selected. Press Ctrl+C or Cmd+C to copy.";
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              status.textContent = "Copied!";
+              setTimeout(function () { status.textContent = ""; }, 2500);
+            }, selectIt);
+          } else {
+            selectIt();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
