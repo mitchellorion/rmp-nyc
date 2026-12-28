@@ -121,7 +121,7 @@ County, city, and neighborhood pages are generated from `restaurants.json` when 
 `/ny/brooklyn/` (and the other boroughs) is the county page under the common name, other counties
 are `/ny/erie-county/`, and a city or neighborhood with at least 3 listings is `/ny/buffalo/` or
 `/ny/jamaica/`. The list, title, description, canonical, and JSON-LD are in the file. The map on
-each place page is the app in an iframe at `?area={slug}&embed=map`. `sitemap.xml` and `robots.txt`
+each place page is the app in an iframe at `?area={slug}&embed=map`. `public/embed.html` gives partners iframe code for the whole state, NYC, a borough or a region (`?embed=map`, `?borough={area}&embed=map`); it is linked from the footer, the About section and `partners.html`. `sitemap.xml` and `robots.txt`
 are generated with the pages. Do not hand-edit the HTML; change the data or `place-html.js`.
 
 ## Data
